@@ -25,7 +25,13 @@ import {
   drawTimeComparisonChart,
   drawExpensesByCategoryChart
 } from "./charts.js";
-
+import {
+  pushStateToCloud,
+  listenCloudState,
+  onCloudAuthChange,
+  loginWithGoogle,
+  logoutCloud
+} from "./cloud.js";
 let state = loadState();
 let activeTab = "costura";
 let costuraSubtab = "abertos";
@@ -71,6 +77,7 @@ function updateSyncUI() {
 
 function persist(label = "update") {
   saveState(state, label);
+  pushStateToCloud(state);
   updateSyncUI();
   renderAll();
 }
@@ -702,6 +709,8 @@ function openConfigModal() {
           <option value="dark" ${state.config.tema === "dark" ? "selected" : ""}>Escuro</option>
         </select>
       </label>
+      <button class="btn btn-primary" id="btn-google-login" type="button">🔐 Conectar Google (Sincronia)</button>
+<button class="btn btn-secondary" id="btn-google-logout" type="button">Sair da conta Google</button>
       <button class="btn btn-outline" id="btn-export-json" type="button">⬇️ Baixar Backup JSON</button>
     `,
     [
@@ -726,6 +735,19 @@ function openConfigModal() {
     ]
   );
   $("#btn-export-json")?.addEventListener("click", () => exportBackupJSON(state));
+$("#btn-google-login")?.addEventListener("click", async () => {
+  try {
+    await loginWithGoogle();
+    showToast("Conectado ao Google! Sincronizando...");
+    closeModal();
+  } catch (err) {
+    showToast("Não foi possível entrar: " + (err?.message || "erro"));
+  }
+});
+$("#btn-google-logout")?.addEventListener("click", async () => {
+  await logoutCloud();
+  showToast("Conta desconectada.");
+});
 }
 
 function renderAll() {
@@ -887,4 +909,23 @@ if ("serviceWorker" in navigator) {
 applyTheme();
 bindEvents();
 updateSyncUI();
+
+let stopCloudListener = null;
+
+onCloudAuthChange((user) => {
+  if (stopCloudListener) {
+    stopCloudListener();
+    stopCloudListener = null;
+  }
+  if (user) {
+    stopCloudListener = listenCloudState((remoteState) => {
+      state = remoteState;
+      saveState(state, "cloud_sync");
+      applyTheme();
+      renderAll();
+      showToast("Sincronizado da nuvem!");
+    });
+  }
+});
+
 renderAll();
