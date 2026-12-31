@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f4e46" />
+  <meta name="description" content="Gestão simples para costura sob encomenda, Shopee e contas da casa." />
+  <title>Ateliê &amp; Casa</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra Lateral (Desktop) / Cabeçalho (Mobile) -->
+    <aside class="sidebar" aria-label="Navegação principal">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🧵</div>
+        <div>
+          <strong class="brand-title">Ateliê &amp; Casa</strong>
+          <span class="brand-sub">Gestão simples</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" role="tablist">
+        <button class="nav-btn is-active" data-tab="costura" role="tab" aria-selected="true">
+          <span class="nav-icon" aria-hidden="true">✂️</span>
+          <span>Costura</span>
+          <span class="nav-badge" id="badge-costura" hidden>0</span>
+        </button>
+        <button class="nav-btn" data-tab="shopee" role="tab" aria-selected="false">
+          <span class="nav-icon" aria-hidden="true">📦</span>
+          <span>Shopee</span>
+        </button>
+        <button class="nav-btn" data-tab="casa" role="tab" aria-selected="false">
+          <span class="nav-icon" aria-hidden="true">🏠</span>
+          <span>Casa</span>
+          <span class="nav-badge is-danger" id="badge-casa" hidden>0</span>
+        </button>
+        <button class="nav-btn" data-tab="resumo" role="tab" aria-selected="false">
+          <span class="nav-icon" aria-hidden="true">📈</span>
+          <span>Resumo</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-ghost btn-block" id="btn-open-extra" type="button">
+          ✨ Renda Extra
+        </button>
+        <button class="btn btn-ghost btn-block" id="btn-open-config" type="button">
+          ⚙️ Configurações
+        </button>
+        <div class="sync-pill" id="sync-status" data-state="online">
+          <span class="sync-dot" aria-hidden="true"></span>
+          <span id="sync-text">Online</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Área Principal -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title" id="page-title">Costura</h1>
+          <p class="page-subtitle" id="page-subtitle">Pedidos em aberto, prazos e orçamentos</p>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="sync-pill sync-pill--compact" id="sync-status-mobile" data-state="online">
+            <span class="sync-dot" aria-hidden="true"></span>
+            <span id="sync-text-mobile">Online</span>
+          </div>
+          <button class="btn btn-secondary btn-sm mobile-only-btn" id="btn-open-extra-mobile" type="button">
+            ✨ Extra
+          </button>
+          <button class="btn btn-secondary btn-sm mobile-only-btn" id="btn-open-config-mobile" type="button">
+            ⚙️
+          </button>
+        </div>
+      </header>
+
+      <main class="content" id="main-content">
+        <!-- ABA 1: COSTURA -->
+        <section class="tab-panel is-active" id="tab-costura" data-tab-panel="costura">
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <span class="kpi-label">Em aberto</span>
+              <strong class="kpi-value" id="kpi-costura-abertos">0</strong>
+              <span class="kpi-hint" id="kpi-costura-horas">0h na fila</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Falta receber</span>
+              <strong class="kpi-value" id="kpi-costura-receber">R$ 0,00</strong>
+              <span class="kpi-hint">Sinais e saldos</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Lucro mês</span>
+              <strong class="kpi-value is-positive" id="kpi-costura-lucro">R$ 0,00</strong>
+              <span class="kpi-hint" id="kpi-costura-hora-media">Média R$ 0/h</span>
+            </article>
+          </div>
+
+          <div class="action-bar">
+            <button class="btn btn-primary btn-lg" id="btn-novo-pedido" type="button">
+              ➕ Novo Pedido / Orçamento
+            </button>
+            <button class="btn btn-secondary" id="btn-nova-viagem" type="button">
+              ⛽ Viagem (Boqueirão / Rota)
+            </button>
+            <button class="btn btn-secondary" id="btn-importar-historico" type="button">
+              📚 Importar Peças Antigas
+            </button>
+            <button class="btn btn-outline" id="btn-copiar-ia-costura" type="button">
+              📋 Copiar p/ IA (Costura)
+            </button>
+          </div>
+
+          <div class="subtabs" role="tablist" aria-label="Visões da costura">
+            <button class="subtab-btn is-active" data-subtab="abertos" type="button">Em aberto</button>
+            <button class="subtab-btn" data-subtab="concluidos" type="button">Concluídos</button>
+            <button class="subtab-btn" data-subtab="catalogo" type="button">Catálogo Base</button>
+            <button class="subtab-btn" data-subtab="insumos" type="button">Insumos &amp; Kits</button>
+          </div>
+
+          <div class="alert-strip" id="costura-alertas" hidden></div>
+          <div class="cards-grid" id="costura-lista"></div>
+        </section>
+
+        <!-- ABA 2: SHOPEE -->
+        <section class="tab-panel" id="tab-shopee" data-tab-panel="shopee" hidden>
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <span class="kpi-label">Estoque total</span>
+              <strong class="kpi-value" id="kpi-shopee-estoque">0 un</strong>
+              <span class="kpi-hint" id="kpi-shopee-alertas">0 itens acabando</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Capital em lotes</span>
+              <strong class="kpi-value" id="kpi-shopee-investido">R$ 0,00</strong>
+              <span class="kpi-hint">Com frete diluído</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Lucro líquido mês</span>
+              <strong class="kpi-value is-positive" id="kpi-shopee-lucro">R$ 0,00</strong>
+              <span class="kpi-hint">Após taxas e embalagens</span>
+            </article>
+          </div>
+
+          <div class="action-bar">
+            <button class="btn btn-primary btn-lg" id="btn-nova-venda-shopee" type="button">
+              🛒 Registrar Venda
+            </button>
+            <button class="btn btn-secondary" id="btn-novo-lote-shopee" type="button">
+              📥 Novo Lote (c/ Frete)
+            </button>
+            <button class="btn btn-outline" id="btn-kits-shopee" type="button">
+              🎁 Kit Embalagem
+            </button>
+          </div>
+
+          <div class="cards-grid" id="shopee-lista"></div>
+        </section>
+
+        <!-- ABA 3: CASA & DESPESAS -->
+        <section class="tab-panel" id="tab-casa" data-tab-panel="casa" hidden>
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <span class="kpi-label">A pagar no mês</span>
+              <strong class="kpi-value" id="kpi-casa-apagar">R$ 0,00</strong>
+              <span class="kpi-hint" id="kpi-casa-semaforo">0 atrasadas · 0 em 5d</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Mercado vs Cartão</span>
+              <strong class="kpi-value" id="kpi-casa-mercado">R$ 0,00</strong>
+              <span class="kpi-hint" id="kpi-casa-parcelas">Parcelas futuras: R$ 0,00</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Falta cobrir no mês</span>
+              <strong class="kpi-value" id="kpi-casa-cobertura">R$ 0,00</strong>
+              <span class="kpi-hint">Despesas − entradas</span>
+            </article>
+          </div>
+
+          <div class="action-bar">
+            <button class="btn btn-primary btn-lg" id="btn-nova-conta" type="button">
+              ➕ Nova Conta / Boleto
+            </button>
+            <button class="btn btn-secondary" id="btn-importar-fatura" type="button">
+              🧾 Importar Fatura / IA
+            </button>
+            <button class="btn btn-secondary" id="btn-acertos-internos" type="button">
+              🤝 Devendo / Acertos
+            </button>
+            <button class="btn btn-outline" id="btn-copiar-ia-casa" type="button">
+              📋 Copiar p/ IA (Casa)
+            </button>
+          </div>
+
+          <div class="cards-grid" id="casa-lista"></div>
+          <div class="section-block" id="casa-acertos-resumo"></div>
+        </section>
+
+        <!-- ABA 4: RESUMO & GRÁFICOS -->
+        <section class="tab-panel" id="tab-resumo" data-tab-panel="resumo" hidden>
+          <div class="toolbar-row">
+            <div class="segmented" role="group" aria-label="Período">
+              <button class="seg-btn is-active" data-range="30" type="button">30 dias</button>
+              <button class="seg-btn" data-range="90" type="button">3 meses</button>
+              <button class="seg-btn" data-range="all" type="button">Tudo</button>
+            </div>
+            <div class="segmented" role="group" aria-label="Escopo">
+              <button class="seg-btn is-active" data-scope="all" type="button">Tudo</button>
+              <button class="seg-btn" data-scope="costura" type="button">Costura</button>
+              <button class="seg-btn" data-scope="shopee" type="button">Shopee</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid kpi-grid--4">
+            <article class="kpi-card">
+              <span class="kpi-label">Lucro Costura</span>
+              <strong class="kpi-value" id="res-lucro-costura">R$ 0,00</strong>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Lucro Shopee</span>
+              <strong class="kpi-value" id="res-lucro-shopee">R$ 0,00</strong>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Gastos Casa</span>
+              <strong class="kpi-value is-danger" id="res-gastos-casa">R$ 0,00</strong>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Saldo Final</span>
+              <strong class="kpi-value" id="res-saldo-final">R$ 0,00</strong>
+            </article>
+          </div>
+
+          <div class="charts-grid">
+            <article class="chart-card">
+              <div class="chart-header">
+                <h2>Faturamento × Lucro Líquido (por dia)</h2>
+                <span class="chart-legend">
+                  <i class="dot dot--rev"></i> Bruto
+                  <i class="dot dot--profit"></i> Lucro
+                </span>
+              </div>
+              <canvas id="chart-revenue-profit" height="220"></canvas>
+            </article>
+
+            <article class="chart-card">
+              <div class="chart-header">
+                <h2>Tempo de Costura (Estimado × Real)</h2>
+                <span class="chart-hint" id="chart-tempo-hint">Carga 7d: 0h</span>
+              </div>
+              <canvas id="chart-time-avg" height="220"></canvas>
+            </article>
+
+            <article class="chart-card chart-card--wide">
+              <div class="chart-header">
+                <h2>Despesas da Casa por Categoria vs. Média</h2>
+                <span class="chart-hint" id="caixa-15d-hint">Caixa 15d: R$ 0,00</span>
+              </div>
+              <canvas id="chart-expenses-cat" height="200"></canvas>
+            </article>
+          </div>
+
+          <div class="section-block" id="resumo-ralo-hora"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Barra Inferior (Mobile) -->
+  <nav class="bottom-nav" aria-label="Abas principais">
+    <button class="bottom-btn is-active" data-tab="costura" type="button">
+      <span aria-hidden="true">✂️</span>
+      <span>Costura</span>
+    </button>
+    <button class="bottom-btn" data-tab="shopee" type="button">
+      <span aria-hidden="true">📦</span>
+      <span>Shopee</span>
+    </button>
+    <button class="bottom-btn" data-tab="casa" type="button">
+      <span aria-hidden="true">🏠</span>
+      <span>Casa</span>
+    </button>
+    <button class="bottom-btn" data-tab="resumo" type="button">
+      <span aria-hidden="true">📈</span>
+      <span>Resumo</span>
+    </button>
+  </nav>
+
+  <!-- Botão Flutuante Rápido (Mobile) -->
+  <button class="fab" id="fab-quick-add" type="button" aria-label="Adicionar rápido">+</button>
+
+  <!-- Modal Genérico -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h2 id="modal-title">Modal</h2>
+        <button class="icon-btn" id="modal-close" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Toast de Feedback -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "Ateliê & Casa",
+  "short_name": "Ateliê",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f5f2",
+  "theme_color": "#1f4e46",
+  "icons": []
+}
